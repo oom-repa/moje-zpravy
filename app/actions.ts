@@ -1,9 +1,9 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { auth, requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getOwnedReport } from "@/lib/reports";
 import { reportDiagnoses, reportPages, reports, reportTags, reportTerms, tags } from "@/lib/schema";
@@ -112,16 +112,17 @@ export async function deleteReport(reportId: string) {
 }
 
 /**
- * GDPR: smaže data, účet a soubory. Účet maže API Neon Auth (deleteUser) uvnitř transakce s daty:
- * když smazání účtu selže, nesmaže se nic a jde to zkusit znovu. Soubory až po úspěchu.
+ * GDPR: smaže data a účet v jedné transakci (buď vše, nebo nic), soubory až po úspěchu.
+ * Neon Auth samoobslužné mazání (deleteUser) nemá zapnuté (vrací 404), proto mažeme řádek neon_auth."user";
+ * sezení, přihlašovací účty a členství jdou kaskádou.
  */
 export async function deleteAccount() {
   const user = await requireUser();
   await db().transaction(async (tx) => {
     await tx.delete(reports).where(eq(reports.userId, user.id)); // stránky, termíny… kaskádou
     await tx.delete(tags).where(eq(tags.userId, user.id));
-    const { error } = await auth().deleteUser({});
-    if (error) throw new Error(`Smazání účtu se nepovedlo: ${error.message ?? error.status}`);
+    await tx.execute(sql`delete from neon_auth."user" where id::text = ${user.id}`);
   });
-  await deletePrefix(`${user.id}/`);
+  // Účet už je pryč; selhání úložiště jen zalogujeme (uživatel nemá jak to zkusit znovu).
+  await deletePrefix(`${user.id}/`).catch((error) => console.error("Soubory smazaného účtu", user.id, error));
 }

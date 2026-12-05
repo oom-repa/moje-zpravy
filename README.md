@@ -12,7 +12,7 @@ Pacientská appka na lékařské zprávy: vyfotíte zprávu mobilem, appka ji ul
 2. **AI zpracování** (`lib/ai.ts`): každá stránka = jedno volání (`/api/zpravy/[id]/stranky/[n]`) → přepis + termíny; potom `/api/zpravy/[id]/shrnuti` → shrnutí, vysvětlení a návrh metadat. Stav `review` = čeká na potvrzení uživatelem (`/zpravy/[id]/upravit`).
 3. **Zobrazení** (`components/report-layers.tsx`): přepínač vrstev; ve vrstvě „Přeloženo“ klepnutí na zvýrazněný termín ukáže bublinu s vysvětlením.
 4. **Knihovna** (`/`): timeline podle data zprávy, filtry (rok, lékař, obor, diagnóza, štítek), fulltext v přepisech bez diakritiky (`unaccent`).
-5. **Účet** (`/ucet`): export ZIP (fotky + `data.json`) a smazání účtu se všemi daty (účet maže API Neon Auth `deleteUser` v transakci s daty, soubory až po úspěchu).
+5. **Účet** (`/ucet`): export ZIP (fotky + `data.json`) a smazání účtu se všemi daty (data i `neon_auth."user"` v jedné transakci, protože Neon Auth samoobslužné `deleteUser` nenabízí; soubory až po úspěchu).
 
 **Soukromí:** každý dotaz filtruje podle přihlášeného uživatele (`lib/reports.ts`, `app/actions.ts`); cizí zpráva vrací 404. Soubory leží pod `<userId>/<reportId>/` a presigned URL (5 min) vydává server až po kontrole vlastníka. Data zůstávají v Neon projektu provozovatele (EU, Frankfurt); Anthropic API data z API ve výchozím stavu nepoužívá k trénování.
 
