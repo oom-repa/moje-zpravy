@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getOwnedReport } from "@/lib/reports";
-import { reportDiagnoses, reportPages, reports, reportTags, reportTerms, tags } from "@/lib/schema";
+import { aiUsage, reportDiagnoses, reportPages, reports, reportTags, reportTerms, tags } from "@/lib/schema";
 import { SPECIALTIES } from "@/lib/specialties";
 import { deletePrefix, pageKey, uploadUrl } from "@/lib/storage";
 
@@ -121,6 +121,7 @@ export async function deleteAccount() {
   await db().transaction(async (tx) => {
     await tx.delete(reports).where(eq(reports.userId, user.id)); // stránky, termíny… kaskádou
     await tx.delete(tags).where(eq(tags.userId, user.id));
+    await tx.delete(aiUsage).where(eq(aiUsage.userId, user.id));
     await tx.execute(sql`delete from neon_auth."user" where id::text = ${user.id}`);
   });
   // Účet už je pryč; selhání úložiště jen zalogujeme (uživatel nemá jak to zkusit znovu).

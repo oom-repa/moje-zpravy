@@ -55,3 +55,13 @@ export const reportTags = pgTable(
   },
   (t) => [primaryKey({ columns: [t.reportId, t.tagId] })],
 );
+
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    userId: text("user_id").notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
