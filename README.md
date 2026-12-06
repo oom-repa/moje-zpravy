@@ -6,6 +6,8 @@ Pacientská appka na lékařské zprávy: vyfotíte zprávu mobilem, appka ji ul
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres (Frankfurt) + Drizzle, Neon Auth (e-mail + heslo), Neon Object Storage (privátní bucket, jen krátkodobé presigned URL), Anthropic API (Claude s vision). Hosting Vercel (`fra1`), `Dockerfile` jako záložní cesta.
 
+Vyzkoušení: na přihlašovací stránce stačí jméno `demo` a heslo `demo`; server je přeloží na demo účet `demo@moje-zpravy-demo.cz` a jeho heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`).
+
 ## Jak to funguje
 
 1. **Nahrání** (`/zpravy/nova`): prohlížeč zmenší fotky (JPEG, max. 2000 px), server action `createReport` založí zprávu a vrátí presigned PUT URL pro každou stránku.
