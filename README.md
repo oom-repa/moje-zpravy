@@ -8,6 +8,8 @@ Pacientská appka na lékařské zprávy: vyfotíte zprávu mobilem, appka ji ul
 
 Vyzkoušení: na přihlašovací stránce stačí jméno `demo` a heslo `demo`; server je přeloží na demo účet `demo@moje-zpravy-demo.cz` a jeho heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`).
 
+Každý uživatel, který ještě nemá vlastní zprávy, dostane po přihlášení jednou 2 fiktivní ukázkové zprávy ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`).
+
 ## Jak to funguje
 
 1. **Nahrání** (`/zpravy/nova`): prohlížeč zmenší fotky (JPEG, max. 2000 px), server action `createReport` založí zprávu a vrátí presigned PUT URL pro každou stránku.

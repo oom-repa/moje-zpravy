@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
+import { ensureDemoData } from "@/lib/demo-data";
 import { filterOptions, listReports, type Filters } from "@/lib/reports";
 import { SPECIALTIES, specialtyLabel, type Specialty } from "@/lib/specialties";
 
@@ -7,6 +8,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Fil
   const user = await currentUser();
   if (!user) return <Welcome />;
 
+  await ensureDemoData(user.id);
   const filters = await searchParams;
   const [rows, options] = await Promise.all([listReports(user.id, filters), filterOptions(user.id)]);
   const active = Object.values(filters).some(Boolean);
