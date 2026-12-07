@@ -1,6 +1,6 @@
 # Moje zprávy
 
-Pacientská appka na lékařské zprávy: vyfotíte zprávu mobilem, appka ji uloží a zdigitalizuje ve čtyřech vrstvách – **fotka → přepis → přeložené zkratky a termíny → laické vysvětlení** – a zprávy třídí podle roku, lékaře, oboru, diagnóz a vlastních štítků. Zadání: [Trello karta](https://trello.com/c/pLlWuREB).
+Pacientská appka na lékařské zprávy: vyfotíte zprávu mobilem, appka ji uloží a zdigitalizuje ve čtyřech vrstvách – **fotka → přepis → přeložené zkratky a termíny → laické vysvětlení** – a zprávy třídí podle roku, lékaře, oboru, diagnóz a vlastních štítků.
 
 > **Prototyp.** Na demu jen vymyšlené zprávy. Vercel Hobby a Neon Free nejsou prostředí pro skutečná zdravotní data. Nejde o lékařskou radu.
 
@@ -9,6 +9,53 @@ Pacientská appka na lékařské zprávy: vyfotíte zprávu mobilem, appka ji ul
 Vyzkoušení: na přihlašovací stránce stačí jméno `demo` a heslo `demo`; server je přeloží na demo účet `demo@moje-zpravy-demo.cz` a jeho heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`).
 
 Každý uživatel, který ještě nemá vlastní zprávy, dostane po přihlášení jednou 2 fiktivní ukázkové zprávy ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`).
+
+## Kontext
+
+Co appka řeší a proč. Tahle sekce je zadání pro vývojáře a coding agenty; zbytek README popisuje, co je hotové a jak to spustit.
+
+### Problém
+Pacient dostane od lékaře zprávu plnou zkratek, překlepů a latinských termínů, kterým nerozumí, a význam si dohledává sám. Zprávy má roztroušené po papírech. Lidé dnes zprávy fotí a vkládají do obecného chatbota, bez struktury, historie a důvěry.
+
+### Pro koho
+Pacienti, včetně seniorů a lidí s více obtížemi a lékaři.
+
+### Co má appka dělat
+- Nahrání zprávy: vyfotit nebo nahrát jednu či více stránek.
+- Zpracování ve čtyřech vrstvách: fotka, přepis, přepis s přeloženými zkratkami a termíny do srozumitelné češtiny (fraktura → zlomenina), laické vysvětlení a shrnutí v několika větách.
+- AI navrhne údaje o zprávě (datum, lékař nebo zařízení, odbornost, diagnózy); uživatel je potvrdí nebo opraví.
+- Zobrazení s přepínačem vrstev; ve vrstvě s překladem jsou termíny zvýrazněné a klepnutí ukáže vysvětlení.
+- Knihovna: časová osa, filtry rok, lékař, obor, diagnóza, hledání v přepisech, vlastní štítky napříč obory („záda“, „koleno“).
+- Ruční oprava přepisu i údajů, možnost spustit zpracování znovu.
+- Každý vidí výhradně svá data; export všech dat a smazání účtu se vším.
+- Viditelné upozornění, že nejde o lékařskou radu.
+
+### Co záměrně není v rozsahu
+- Připomínky léků a termínů, interakce léčiv, souhrnná zpráva pro lékaře, sdílení s rodinou nebo lékařem, napojení na státní zdravotní systémy, platby, nativní appka.
+
+### Hotovo, když
+1. Vyfotím zprávu mobilem, po zpracování vidím všechny čtyři vrstvy a potvrdím údaje.
+2. Klepnutí na zvýrazněný termín ukáže laické vysvětlení.
+3. Najdu všechny zprávy se štítkem „záda“ napříč obory a roky.
+4. Vyexportuju svá data a cizí uživatel se k nim nedostane.
+
+### Kde je potenciál a co má prototyp ověřit
+- Samostatně pro pacienty slabý byznys: potřeba je jednorázová a náhrada zdarma existuje. Silnější cesta je přes laboratoře, nemocnice a pojišťovny, které pacientům posílají výsledky s vysvětlením.
+- Dává smysl jako součást jednoho základu s nástrojem na kódování diagnóz: stejné čtení české lékařské zprávy, dva produkty.
+- Ověřit: je přepis a vysvětlení dost přesné, aby mu pacient věřil? Ukládají lidé zprávy opakovaně?
+- Možné rozšíření: sledování vývoje laboratorních hodnot, složka pro celou rodinu.
+
+### Rizika a hranice
+- Držet se překladu a vysvětlení, ne interpretace a doporučení. Jinak jde o zdravotnický prostředek.
+- Zvlášť citlivé údaje: přísné oddělení dat, úložiště v EU. Bezplatné tarify hostingu nejsou prostředí pro skutečná zdravotní data, na demu jen vymyšlené zprávy.
+- Chybné vysvětlení od AI je reputační riziko.
+- Prompty pro přepis a vysvětlení jsou jediné vlastní know-how a jsou ve veřejném repu.
+
+### Zásady pro prototyp
+- Řeší se hlavní průchod, ne okrajové stavy. Appka má vypadat jako hotový produkt, uvnitř zůstat jednoduchá.
+- Nemusí být v produkční kvalitě, ale musí jít snadno hlásit a rychle opravovat chyby.
+- Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
+- Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
 ## Jak to funguje
 
