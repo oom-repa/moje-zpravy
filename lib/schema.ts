@@ -1,4 +1,4 @@
-import { date, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { date, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 // Zrcadlí migrations/*.sql – tabulky se zakládají migracemi, ne Drizzlem.
 
@@ -70,4 +70,19 @@ export const aiUsage = pgTable(
 export const demoSeeded = pgTable("demo_seeded", {
   userId: text("user_id").primaryKey(),
   seededAt: timestamp("seeded_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Zpětná vazba (migrations/004_feedback.sql); nikdy neobsahuje obsah zprávy. */
+export const feedback = pgTable("feedback", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  kind: text("kind").notNull(),
+  rating: smallint("rating"),
+  message: text("message"),
+  who: text("who"),
+  ref: text("ref"),
+  userId: text("user_id"),
+  userEmail: text("user_email"),
+  context: jsonb("context").$type<Record<string, string>>().notNull().default({}),
+  githubIssueUrl: text("github_issue_url"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { sendFeedback, Thumbs } from "@/components/feedback";
 import { splitByTerms } from "@/lib/highlight";
 
 type Page = { pageNo: number; url: string; contentType: string; transcript: string | null };
@@ -37,6 +38,11 @@ export function ReportLayers(props: { pages: Page[]; terms: Term[]; summary: str
       {layer === "prepis" && <Transcripts pages={props.pages} />}
       {layer === "preklad" && <Translated pages={props.pages} terms={props.terms} />}
       {layer === "vysvetleni" && <Explanation summary={props.summary} explanation={props.explanation} />}
+
+      {layer !== "foto" && (
+        // key: při přepnutí vrstvy se hodnocení vynuluje; posílá se jen název vrstvy, nikdy text zprávy
+        <Thumbs key={layer} label="Je to správně?" context={{ layer }} className="mt-4" />
+      )}
     </div>
   );
 }
@@ -117,6 +123,14 @@ function Translated({ pages, terms }: { pages: Page[]; terms: Term[] }) {
 }
 
 function Bubble({ term, onClose }: { term: Term; onClose: () => void }) {
+  const [reported, setReported] = useState(false);
+
+  function reportBad() {
+    setReported(true);
+    // jen termín, který uživatel sám označil; vysvětlení ani text zprávy se neposílají
+    sendFeedback({ kind: "hodnoceni", rating: -1, context: { layer: "preklad", term: term.term } }).catch(() => setReported(false));
+  }
+
   return (
     <span
       role="dialog"
@@ -126,7 +140,7 @@ function Bubble({ term, onClose }: { term: Term; onClose: () => void }) {
         {term.term} = {term.translation}
       </span>
       <span className="mt-1 block text-slate-700">{term.explanation}</span>
-      <span className="mt-2 flex justify-between">
+      <span className="mt-2 flex flex-wrap justify-between gap-2">
         <a
           href={`https://cs.wikipedia.org/w/index.php?search=${encodeURIComponent(term.translation)}`}
           target="_blank"
@@ -134,6 +148,13 @@ function Bubble({ term, onClose }: { term: Term; onClose: () => void }) {
         >
           Wikipedie
         </a>
+        {reported ? (
+          <span className="text-teal-800">Díky, prověříme.</span>
+        ) : (
+          <button onClick={reportBad} className="text-red-700 underline">
+            Špatně vysvětleno
+          </button>
+        )}
         <button onClick={onClose} className="text-slate-500 underline">
           Zavřít
         </button>

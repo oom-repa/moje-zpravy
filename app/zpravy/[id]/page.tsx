@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addTag, deleteReport, removeTag } from "@/app/actions";
 import { Disclaimer } from "@/components/disclaimer";
+import { FeedbackQuestion } from "@/components/feedback";
 import { ReportLayers } from "@/components/report-layers";
 import { ReprocessButton } from "@/components/reprocess-button";
 import { requireUser } from "@/lib/auth";
@@ -60,6 +61,9 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         summary={report.summary}
         explanation={report.explanation}
       />
+
+      {/* Co má prototyp ověřit: věří pacient přepisu a vysvětlení? Ukáže se nejvýš jednou za návštěvu. */}
+      {report.summary && <FeedbackQuestion question="Věříte přepisu a vysvětlení této zprávy?" delayMs={30_000} />}
 
       <section className="card space-y-3">
         <h2 className="text-xl font-semibold">Diagnózy</h2>
