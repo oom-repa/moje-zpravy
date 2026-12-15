@@ -29,14 +29,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   + Nová zpráva
                 </Link>
                 <span className="ml-auto flex gap-4 text-base">
+                  <Link href="/o-demu">O demu</Link>
                   <Link href="/ucet">Můj účet</Link>
                   <SignOutButton />
                 </span>
               </>
             ) : (
-              <Link href="/auth/sign-in" className="ml-auto">
-                Přihlásit
-              </Link>
+              <span className="ml-auto flex gap-4 text-base">
+                <Link href="/o-demu">O demu</Link>
+                <Link href="/auth/sign-in">Přihlásit</Link>
+              </span>
             )}
           </nav>
         </header>

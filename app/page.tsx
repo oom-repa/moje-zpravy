@@ -137,6 +137,11 @@ function Welcome() {
           <DemoLogin />
         </div>
       )}
+      <p>
+        <Link href="/o-demu" className="text-teal-800 underline">
+          O tomto demu: co funguje a co je simulované
+        </Link>
+      </p>
       <p className="text-slate-500">Ukázková verze – nahrávejte jen vymyšlené zprávy, ne skutečná zdravotní data.</p>
     </div>
   );

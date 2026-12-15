@@ -10,6 +10,41 @@ Vyzkoušení: na úvodní i přihlašovací stránce tlačítko „Vyzkoušet ja
 
 Každý uživatel, který ještě nemá vlastní zprávy, dostane po přihlášení jednou 2 fiktivní ukázkové zprávy ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`).
 
+## Demo
+
+Stejný text ukazuje appka na stránce `/o-demu` („O tomto demu“, odkaz z úvodní a přihlašovací stránky i z menu po přihlášení; obsah v `app/o-demu/page.tsx`).
+
+Moje zprávy pomáhají pacientům rozumět lékařským zprávám. Vyfotíte zprávu mobilem, appka ji přepíše, přeloží zkratky a latinu do běžné češtiny a laicky vysvětlí, co znamená. Všechny zprávy pak máte na jednom místě, seřazené podle času a s vlastními štítky.
+
+**Role:** pacient – Jan Ukázkový (jméno `jan`, heslo `demo`, nebo tlačítko „Vyzkoušet jako pacient“): vidí knihovnu se dvěma vymyšlenými zprávami, přepíná vrstvy od fotky po laické vysvětlení a může nahrát vlastní fotku zprávy.
+
+**Plně funkční:**
+- Přihlášení do dema jedním klikem, vlastní účet pro každou roli.
+- Nahrání zprávy: fotka z mobilu nebo obrázek či PDF, i víc stránek.
+- Skutečné zpracování umělou inteligencí (Claude): přepis, překlad zkratek a latiny, laické vysvětlení a návrh údajů o zprávě (datum, lékař, obor, diagnózy).
+- Přepínání vrstev fotka → přepis → přeloženo → vysvětlení; klepnutí na zvýrazněný termín ukáže vysvětlení.
+- Knihovna: časová osa, filtry podle roku, lékaře, oboru, diagnózy a štítku, hledání v textu zpráv (i bez diakritiky).
+- Ruční oprava přepisu i údajů, nové spuštění zpracování, vlastní štítky.
+- Export všech dat (ZIP s fotkami a daty) a smazání účtu se vším.
+- Každý vidí jen svá data; cizí zpráva se nezobrazí.
+- Zpětná vazba přímo z appky (tlačítko vpravo dole, palce u každé vrstvy).
+
+**Simulované:**
+- Dvě ukázkové zprávy pana Ukázkového jsou vymyšlené a předem zpracované; AI se u nich nevolá, dokud nezmáčknete „Znovu zpracovat AI“.
+- Všechny osoby, lékaři i zařízení ve zprávách jsou vymyšlené.
+- Demo účet je společný pro všechny návštěvníky; co v něm změníte, uvidí i další.
+- Registrace vlastního účtu je jen pro pozvané e-maily.
+- Volání AI má denní strop na uživatele i celkem; po vyčerpání zpracování počká do dalšího dne.
+
+**Zatím chybí:** role lékaře a sdílení zpráv s lékařem nebo rodinou; připomínky léků a termínů, interakce léčiv, souhrnná zpráva pro lékaře; napojení na státní zdravotní systémy, nativní mobilní appka.
+
+**Doporučený postup ukázky (5 minut):**
+1. Klikněte na „Vyzkoušet jako pacient“ na přihlašovací stránce.
+2. Otevřete zprávu „Ortopedie – bolest v kříži“ a přepínejte vrstvy od fotky po vysvětlení. Ve vrstvě „Přeloženo“ klepněte na zvýrazněný termín, třeba „LBP“.
+3. Na hlavní stránce klepněte na štítek „záda“: ukáže obě zprávy z různých oborů a let. Zkuste i hledání, např. „lasegue“.
+4. Přes „+ Přidat zprávu“ vyfoťte mobilem libovolnou vymyšlenou zprávu, počkejte na zpracování a potvrďte údaje navržené AI.
+5. V „Můj účet“ stáhněte všechna data jako ZIP.
+
 ## Kontext
 
 Co appka řeší a proč. Tahle sekce je zadání pro vývojáře a coding agenty; zbytek README popisuje, co je hotové a jak to spustit.
