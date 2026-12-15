@@ -1,13 +1,14 @@
-// Nahraje 2 FIKTIVNÍ ukázkové zprávy (seed/) s hotovými vrstvami k účtu SEED_EMAIL.
-// Účet musí existovat (zaregistrujte ho v appce). Spouštět ručně: npm run db:seed
+// Nahraje 2 FIKTIVNÍ ukázkové zprávy (seed/, data vůči dnešku – lib/demo-seed.ts) s hotovými vrstvami k účtu SEED_EMAIL.
+// Účet musí existovat (zaregistrujte ho v appce). Spouštět ručně z kořene repa: npm run db:seed
+// Demo účty to nepotřebují: založí se samy a „Přegenerovat demo data“ na /o-demu je vrátí do výchozího stavu.
 // Potřebuje DATABASE_URL a STORAGE_* z .env.example.
-import { readFile } from "node:fs/promises";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import pg from "pg";
+import { demoReports, renderDemoPage } from "../lib/demo-seed.ts";
 
 const email = process.env.SEED_EMAIL || "demo@moje-zpravy-demo.cz";
-const dir = new URL("../seed/", import.meta.url);
-const reports = JSON.parse(await readFile(new URL("zpravy.json", dir), "utf8"));
+const today = new Date();
+const reports = demoReports(today);
 
 const s3 = new S3Client({
   endpoint: process.env.STORAGE_ENDPOINT,
@@ -32,20 +33,20 @@ for (const r of reports) {
   const { rows } = await client.query(
     `INSERT INTO reports (user_id, title, report_date, doctor_name, facility, specialty, status, summary, explanation)
      VALUES ($1, $2, $3, $4, $5, $6, 'done', $7, $8) RETURNING id`,
-    [userId, r.title, r.report_date, r.doctor_name, r.facility, r.specialty, r.summary, r.explanation],
+    [userId, r.title, r.reportDate, r.doctor_name, r.facility, r.specialty, r.summary, r.explanation],
   );
   const reportId = rows[0].id;
-  const key = `${userId}/${reportId}/1.jpg`;
+  const key = `${userId}/${reportId}/1.png`;
   await s3.send(
     new PutObjectCommand({
       Bucket: process.env.STORAGE_BUCKET || "zpravy",
       Key: key,
-      Body: await readFile(new URL(r.file, dir)),
-      ContentType: "image/jpeg",
+      Body: renderDemoPage(r.file, today),
+      ContentType: "image/png",
     }),
   );
   await client.query(
-    "INSERT INTO report_pages (report_id, page_no, storage_path, content_type, transcript) VALUES ($1, 1, $2, 'image/jpeg', $3)",
+    "INSERT INTO report_pages (report_id, page_no, storage_path, content_type, transcript) VALUES ($1, 1, $2, 'image/png', $3)",
     [reportId, key, r.transcript],
   );
   for (const [term, translation, explanation] of r.terms) {

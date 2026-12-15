@@ -1,13 +1,13 @@
 [
   {
-    "file": "zprava-1.jpg",
+    "file": "zprava-1.png",
     "title": "Ortopedie – bolest v kříži",
-    "report_date": "2024-03-12",
+    "days_ago": 420,
     "doctor_name": "MUDr. Jana Vymyšlená",
     "facility": "Ortopedická ambulance, Fiktivní nemocnice Lhota",
     "specialty": "ortopedie",
     "tags": ["záda"],
-    "transcript": "FIKTIVNÍ NEMOCNICE LHOTA – Ortopedická ambulance\nMUDr. Jana Vymyšlená\n\nPacient: Jan Ukázkový, nar. 1970 (smyšlená osoba)\nDatum: 12. 3. 2024\n\nNO: Pacient přichází pro LBP trvající 2 týdny, bez iradiace do DKK. Úraz neguje.\nObj.: L-S páteř v mírné antalgické skolióze, paravertebrální spasmus bilat., Lasègue neg. bilat., flexe omezena, neurologicky bez deficitu.\nRTG L-S páteře: počínající osteochondróza L4/5, bez známek fraktury.\n\nDg.: M54.5 Lumbalgie\n\nDoporučení: klidový režim 3 dny, analgetika p.o. dle potřeby, RHB – LTV. Kontrola za 6 týdnů, dříve při zhoršení.",
+    "transcript": "FIKTIVNÍ NEMOCNICE LHOTA – Ortopedická ambulance\nMUDr. Jana Vymyšlená\n\nPacient: Jan Ukázkový, nar. 1970 (smyšlená osoba)\nDatum: {{datum:420}}\n\nNO: Pacient přichází pro LBP trvající 2 týdny, bez iradiace do DKK. Úraz neguje.\nObj.: L-S páteř v mírné antalgické skolióze, paravertebrální spasmus bilat., Lasègue neg. bilat., flexe omezena, neurologicky bez deficitu.\nRTG L-S páteře: počínající osteochondróza L4/5, bez známek fraktury.\n\nDg.: M54.5 Lumbalgie\n\nDoporučení: klidový režim 3 dny, analgetika p.o. dle potřeby, RHB – LTV. Kontrola za 6 týdnů, dříve při zhoršení.",
     "terms": [
       ["NO", "nynější onemocnění", "Popis potíží, se kterými pacient přichází k lékaři právě teď."],
       ["LBP", "bolest v kříži", "Z angličtiny low back pain – bolest dolní části zad."],
@@ -35,18 +35,18 @@
     "diagnoses": [["Lumbalgie", "M54.5"]]
   },
   {
-    "file": "zprava-2.jpg",
+    "file": "zprava-2.png",
     "title": "Rehabilitace – bolest zad s vystřelováním do nohy",
-    "report_date": "2025-01-20",
+    "days_ago": 30,
     "doctor_name": "MUDr. Petr Smyšlený",
     "facility": "Rehabilitační oddělení, Fiktivní poliklinika Horní Dolní",
     "specialty": "rehabilitace",
     "tags": ["záda", "cvičení"],
-    "transcript": "FIKTIVNÍ POLIKLINIKA HORNÍ DOLNÍ – Rehabilitační oddělení\nMUDr. Petr Smyšlený\n\nPacient: Jan Ukázkový, nar. 1970 (smyšlená osoba)\nDatum: 20. 1. 2025\n\nAnamnéza: St.p. lumbalgii 3/2024. Nyní 3 týdny bolest v kříži s propagací do LDK po zevní straně stehna.\nObj.: hypertonus paravertebrálních svalů vlevo, TrP m. piriformis l. sin., Lasègue pozit. vlevo na 60°, reflexy symetrické, čití intaktní.\n\nDg.: M54.1 Radikulopatie L5 l. sin., chronický VAS LS\n\nTh.: LTV dle McKenzieho, měkké techniky, PIR, 10x ambulantně 2x týdně. Ergonomie sedu. Kontrola po skončení terapie.",
+    "transcript": "FIKTIVNÍ POLIKLINIKA HORNÍ DOLNÍ – Rehabilitační oddělení\nMUDr. Petr Smyšlený\n\nPacient: Jan Ukázkový, nar. 1970 (smyšlená osoba)\nDatum: {{datum:30}}\n\nAnamnéza: St.p. lumbalgii {{mesic:420}}. Nyní 3 týdny bolest v kříži s propagací do LDK po zevní straně stehna.\nObj.: hypertonus paravertebrálních svalů vlevo, TrP m. piriformis l. sin., Lasègue pozit. vlevo na 60°, reflexy symetrické, čití intaktní.\n\nDg.: M54.1 Radikulopatie L5 l. sin., chronický VAS LS\n\nTh.: LTV dle McKenzieho, měkké techniky, PIR, 10x ambulantně 2x týdně. Ergonomie sedu. Kontrola po skončení terapie.",
     "terms": [
       ["Anamnéza", "předchozí zdravotní historie", "Co lékař zjistil rozhovorem – dřívější nemoci a průběh potíží."],
       ["St.p.", "stav po", "Označuje prodělanou nemoc nebo zákrok v minulosti."],
-      ["lumbalgii", "bolesti v bederní oblasti", "Bolest v kříži bez vystřelování do nohou (prodělaná v březnu 2024)."],
+      ["lumbalgii", "bolesti v bederní oblasti", "Bolest v kříži bez vystřelování do nohou (prodělaná dříve, viz zpráva z ortopedie)."],
       ["propagací", "šířením bolesti", "Bolest se šíří z kříže dál do nohy."],
       ["LDK", "levá dolní končetina", "Levá noha."],
       ["hypertonus", "zvýšené napětí svalů", "Svaly jsou trvale stažené a ztuhlé."],

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
 import { DEMO_ACCOUNTS } from "@/lib/demo-account";
 
 export const metadata: Metadata = { title: "O tomto demu – Moje zprávy" };
@@ -19,9 +20,9 @@ const WORKS = [
 ];
 
 const SIMULATED = [
-  "Dvě ukázkové zprávy pana Ukázkového jsou vymyšlené a předem zpracované; AI se u nich nevolá, dokud nezmáčknete „Znovu zpracovat AI“.",
+  "Dvě ukázkové zprávy pana Ukázkového jsou vymyšlené a předem zpracované; AI se u nich nevolá, dokud nezmáčknete „Znovu zpracovat AI“. Jejich data se počítají vůči dnešku, aby ukázka nezastarala.",
   "Všechny osoby, lékaři i zařízení ve zprávách jsou vymyšlené.",
-  "Demo účet je společný pro všechny návštěvníky; co v něm změníte, uvidí i další.",
+  "Demo účet je společný pro všechny návštěvníky; co v něm změníte, uvidí i další. Tlačítko „Přegenerovat demo data“ níže ho vrátí do výchozího stavu.",
   "Registrace vlastního účtu je jen pro pozvané e-maily.",
   "Volání AI má denní strop na uživatele i celkem; po vyčerpání zpracování počká do dalšího dne.",
 ];
@@ -86,6 +87,16 @@ export default function AboutDemoPage() {
           Vyzkoušet demo
         </Link>
       </p>
+
+      {process.env.DEMO_PASSWORD && (
+        <Section title="Přegenerovat demo data">
+          <p>
+            Smaže všechno, co se v demo účtech změnilo (nahrané zprávy, štítky, úpravy), a nahraje znovu výchozí ukázkové
+            zprávy s daty vůči dnešku. Chybějící demo účty založí. Účty pozvaných uživatelů nemění.
+          </p>
+          <RegenerateDemoButton />
+        </Section>
+      )}
     </div>
   );
 }

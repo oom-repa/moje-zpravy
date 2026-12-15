@@ -8,7 +8,9 @@ Pacientská appka na lékařské zprávy: vyfotíte zprávu mobilem, appka ji ul
 
 Vyzkoušení: na úvodní i přihlašovací stránce tlačítko „Vyzkoušet jako pacient (Jan Ukázkový)“ přihlásí jedním kliknutím. Ručně jde jméno `jan` (nebo dřívější `demo`) a heslo `demo`; server je přeloží na demo účet `demo@moje-zpravy-demo.cz` a jeho skutečné heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`). Demo účet, který ještě neexistuje, server při prvním přihlášení sám založí v Neon Auth (`lib/demo-auth.ts`), registrace ani seed nejsou potřeba. Bez `DEMO_PASSWORD` jsou demo tlačítka skrytá.
 
-Každý uživatel, který ještě nemá vlastní zprávy, dostane po přihlášení jednou 2 fiktivní ukázkové zprávy ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`).
+Každý uživatel, který ještě nemá vlastní zprávy, dostane po přihlášení jednou 2 fiktivní ukázkové zprávy ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`). Data zpráv se počítají vůči dnešku (`seed/zpravy.json`: `days_ago`, v textu `{{datum:N}}` a `{{mesic:N}}`) a dokreslují se i do fotky stránky (`lib/demo-seed.ts`; obrázky a polohy dat vyrábí `python3 scripts/render-seed-pages.py`, spustit po změně textu zpráv).
+
+**Přegenerovat demo data:** tlačítko na stránce „O tomto demu“ (`/o-demu`, i bez přihlášení, jen se zapnutým demem) smaže všem demo účtům zprávy, štítky a soubory, chybějící demo účty založí a nahraje znovu výchozí ukázkové zprávy (`resetDemoData` v `lib/demo-data.ts`). Účty pozvaných uživatelů, zpětnou vazbu ani denní limit AI nemění. Integrační test (`tests/access.test.ts`) po sobě svá data maže.
 
 ## Demo
 
@@ -30,9 +32,9 @@ Moje zprávy pomáhají pacientům rozumět lékařským zprávám. Vyfotíte zp
 - Zpětná vazba přímo z appky (tlačítko vpravo dole, palce u každé vrstvy).
 
 **Simulované:**
-- Dvě ukázkové zprávy pana Ukázkového jsou vymyšlené a předem zpracované; AI se u nich nevolá, dokud nezmáčknete „Znovu zpracovat AI“.
+- Dvě ukázkové zprávy pana Ukázkového jsou vymyšlené a předem zpracované; AI se u nich nevolá, dokud nezmáčknete „Znovu zpracovat AI“. Jejich data se počítají vůči dnešku, aby ukázka nezastarala.
 - Všechny osoby, lékaři i zařízení ve zprávách jsou vymyšlené.
-- Demo účet je společný pro všechny návštěvníky; co v něm změníte, uvidí i další.
+- Demo účet je společný pro všechny návštěvníky; co v něm změníte, uvidí i další. Tlačítko „Přegenerovat demo data“ na stránce „O tomto demu“ ho vrátí do výchozího stavu.
 - Registrace vlastního účtu je jen pro pozvané e-maily.
 - Volání AI má denní strop na uživatele i celkem; po vyčerpání zpracování počká do dalšího dne.
 
@@ -108,7 +110,7 @@ Pacienti, včetně seniorů a lidí s více obtížemi a lékaři.
 - `app/` – stránky, server actions (`app/actions.ts`), API pro AI zpracování a export, `app/api/health`
 - `lib/` – `ai.ts` (prompty a JSON schémata), `reports.ts` (přístup k datům s kontrolou vlastníka), `storage.ts` (S3), `highlight.ts`, `export.ts`, `schema.ts` (zrcadlí migrace)
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); nasazenou migraci needitovat, přidat novou
-- `seed/` + `scripts/seed.mjs` – 2 fiktivní zprávy s hotovými vrstvami pro účet `SEED_EMAIL`
+- `seed/` + `scripts/seed.mjs` – 2 fiktivní zprávy s hotovými vrstvami pro účet `SEED_EMAIL` (demo účty seed nepotřebují); `scripts/render-seed-pages.py` vykreslí jejich fotky
 - `tests/` – `node --test`; `access.test.ts` (cizí uživatel zprávu nedostane) běží jen s `DATABASE_URL`
 
 ## Spuštění
@@ -117,8 +119,7 @@ Pacienti, včetně seniorů a lidí s více obtížemi a lékaři.
 cp .env.example .env.local   # hodnoty z Neon konzole (Connect → Postgres / Auth / Storage) a Anthropic
 npm install
 npm run db:migrate
-npm run dev                   # zaregistrujte demo účet
-SEED_EMAIL=demo@moje-zpravy-demo.cz npm run db:seed
+npm run dev                   # demo účet se založí sám při „Vyzkoušet jako …“ (potřebuje DEMO_PASSWORD)
 npm test && npm run lint && npm run build
 ```
 
