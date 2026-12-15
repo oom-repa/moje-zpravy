@@ -6,9 +6,46 @@ Pacientská appka na lékařské zprávy: vyfotíte zprávu mobilem, appka ji ul
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres (Frankfurt) + Drizzle, Neon Auth (e-mail + heslo), Neon Object Storage (privátní bucket, jen krátkodobé presigned URL), Anthropic API (Claude s vision). Hosting Vercel (`fra1`), `Dockerfile` jako záložní cesta.
 
-Vyzkoušení: na přihlašovací stránce stačí jméno `demo` a heslo `demo`; server je přeloží na demo účet `demo@moje-zpravy-demo.cz` a jeho heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`).
+Vyzkoušení: na úvodní i přihlašovací stránce tlačítko „Vyzkoušet jako pacient (Jan Ukázkový)“ přihlásí jedním kliknutím. Ručně jde jméno `jan` (nebo dřívější `demo`) a heslo `demo`; server je přeloží na demo účet `demo@moje-zpravy-demo.cz` a jeho skutečné heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`). Demo účet, který ještě neexistuje, server při prvním přihlášení sám založí v Neon Auth (`lib/demo-auth.ts`), registrace ani seed nejsou potřeba. Bez `DEMO_PASSWORD` jsou demo tlačítka skrytá.
 
-Každý uživatel, který ještě nemá vlastní zprávy, dostane po přihlášení jednou 2 fiktivní ukázkové zprávy ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`).
+Každý uživatel, který ještě nemá vlastní zprávy, dostane po přihlášení jednou 2 fiktivní ukázkové zprávy ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`). Data zpráv se počítají vůči dnešku (`seed/zpravy.json`: `days_ago`, v textu `{{datum:N}}` a `{{mesic:N}}`) a dokreslují se i do fotky stránky (`lib/demo-seed.ts`; obrázky a polohy dat vyrábí `python3 scripts/render-seed-pages.py`, spustit po změně textu zpráv).
+
+**Přegenerovat demo data:** tlačítko na stránce „O tomto demu“ (`/o-demu`, i bez přihlášení, jen se zapnutým demem) smaže všem demo účtům zprávy, štítky a soubory, chybějící demo účty založí a nahraje znovu výchozí ukázkové zprávy (`resetDemoData` v `lib/demo-data.ts`). Účty pozvaných uživatelů, zpětnou vazbu ani denní limit AI nemění. Integrační test (`tests/access.test.ts`) po sobě svá data maže.
+
+## Demo
+
+Stejný text ukazuje appka na stránce `/o-demu` („O tomto demu“, odkaz z úvodní a přihlašovací stránky i z menu po přihlášení; obsah v `app/o-demu/page.tsx`).
+
+Moje zprávy pomáhají pacientům rozumět lékařským zprávám. Vyfotíte zprávu mobilem, appka ji přepíše, přeloží zkratky a latinu do běžné češtiny a laicky vysvětlí, co znamená. Všechny zprávy pak máte na jednom místě, seřazené podle času a s vlastními štítky.
+
+**Role:** pacient – Jan Ukázkový (jméno `jan`, heslo `demo`, nebo tlačítko „Vyzkoušet jako pacient“): vidí knihovnu se dvěma vymyšlenými zprávami, přepíná vrstvy od fotky po laické vysvětlení a může nahrát vlastní fotku zprávy.
+
+**Plně funkční:**
+- Přihlášení do dema jedním klikem, vlastní účet pro každou roli.
+- Nahrání zprávy: fotka z mobilu nebo obrázek či PDF, i víc stránek.
+- Skutečné zpracování umělou inteligencí (Claude): přepis, překlad zkratek a latiny, laické vysvětlení a návrh údajů o zprávě (datum, lékař, obor, diagnózy).
+- Přepínání vrstev fotka → přepis → přeloženo → vysvětlení; klepnutí na zvýrazněný termín ukáže vysvětlení.
+- Knihovna: časová osa, filtry podle roku, lékaře, oboru, diagnózy a štítku, hledání v textu zpráv (i bez diakritiky).
+- Ruční oprava přepisu i údajů, nové spuštění zpracování, vlastní štítky.
+- Export všech dat (ZIP s fotkami a daty) a smazání účtu se vším.
+- Každý vidí jen svá data; cizí zpráva se nezobrazí.
+- Zpětná vazba přímo z appky (tlačítko vpravo dole, palce u každé vrstvy).
+
+**Simulované:**
+- Dvě ukázkové zprávy pana Ukázkového jsou vymyšlené a předem zpracované; AI se u nich nevolá, dokud nezmáčknete „Znovu zpracovat AI“. Jejich data se počítají vůči dnešku, aby ukázka nezastarala.
+- Všechny osoby, lékaři i zařízení ve zprávách jsou vymyšlené.
+- Demo účet je společný pro všechny návštěvníky; co v něm změníte, uvidí i další. Tlačítko „Přegenerovat demo data“ na stránce „O tomto demu“ ho vrátí do výchozího stavu.
+- Registrace vlastního účtu je jen pro pozvané e-maily.
+- Volání AI má denní strop na uživatele i celkem; po vyčerpání zpracování počká do dalšího dne.
+
+**Zatím chybí:** role lékaře a sdílení zpráv s lékařem nebo rodinou; připomínky léků a termínů, interakce léčiv, souhrnná zpráva pro lékaře; napojení na státní zdravotní systémy, nativní mobilní appka.
+
+**Doporučený postup ukázky (5 minut):**
+1. Klikněte na „Vyzkoušet jako pacient“ na přihlašovací stránce.
+2. Otevřete zprávu „Ortopedie – bolest v kříži“ a přepínejte vrstvy od fotky po vysvětlení. Ve vrstvě „Přeloženo“ klepněte na zvýrazněný termín, třeba „LBP“.
+3. Na hlavní stránce klepněte na štítek „záda“: ukáže obě zprávy z různých oborů a let. Zkuste i hledání, např. „lasegue“.
+4. Přes „+ Přidat zprávu“ vyfoťte mobilem libovolnou vymyšlenou zprávu, počkejte na zpracování a potvrďte údaje navržené AI.
+5. V „Můj účet“ stáhněte všechna data jako ZIP.
 
 ## Kontext
 
@@ -73,7 +110,7 @@ Pacienti, včetně seniorů a lidí s více obtížemi a lékaři.
 - `app/` – stránky, server actions (`app/actions.ts`), API pro AI zpracování a export, `app/api/health`
 - `lib/` – `ai.ts` (prompty a JSON schémata), `reports.ts` (přístup k datům s kontrolou vlastníka), `storage.ts` (S3), `highlight.ts`, `export.ts`, `schema.ts` (zrcadlí migrace)
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); nasazenou migraci needitovat, přidat novou
-- `seed/` + `scripts/seed.mjs` – 2 fiktivní zprávy s hotovými vrstvami pro účet `SEED_EMAIL`
+- `seed/` + `scripts/seed.mjs` – 2 fiktivní zprávy s hotovými vrstvami pro účet `SEED_EMAIL` (demo účty seed nepotřebují); `scripts/render-seed-pages.py` vykreslí jejich fotky
 - `tests/` – `node --test`; `access.test.ts` (cizí uživatel zprávu nedostane) běží jen s `DATABASE_URL`
 
 ## Spuštění
@@ -82,8 +119,7 @@ Pacienti, včetně seniorů a lidí s více obtížemi a lékaři.
 cp .env.example .env.local   # hodnoty z Neon konzole (Connect → Postgres / Auth / Storage) a Anthropic
 npm install
 npm run db:migrate
-npm run dev                   # zaregistrujte demo účet
-SEED_EMAIL=demo@moje-zpravy-demo.cz npm run db:seed
+npm run dev                   # demo účet se založí sám při „Vyzkoušet jako …“ (potřebuje DEMO_PASSWORD)
 npm test && npm run lint && npm run build
 ```
 

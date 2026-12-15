@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { DEMO_EMAIL } from "@/lib/demo-account";
+import { DEMO_ACCOUNTS } from "@/lib/demo-account";
 import { createGithubIssue, DEFAULT_FEEDBACK_REPO, issueFor, parseFeedback, REF_COOKIE } from "@/lib/feedback";
 import { feedback } from "@/lib/schema";
 
@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   const meta = {
     version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? process.env.APP_VERSION ?? null,
     ref,
-    user: user ? { email: user.email, role: user.email === DEMO_EMAIL ? "demo účet" : "uživatel" } : null,
+    user: user ? { email: user.email, role: demoRole(user.email) } : null,
   };
 
   const [row] = await db()
@@ -43,4 +43,9 @@ export async function POST(request: NextRequest) {
     }
   }
   return Response.json({ ok: true });
+}
+
+function demoRole(email: string) {
+  const account = DEMO_ACCOUNTS.find((a) => a.email === email.toLowerCase());
+  return account ? `demo účet (${account.role})` : "uživatel";
 }
