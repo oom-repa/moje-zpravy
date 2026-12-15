@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DemoLogin } from "@/components/demo-login";
 import { currentUser } from "@/lib/auth";
 import { ensureDemoData } from "@/lib/demo-data";
 import { filterOptions, listReports, type Filters } from "@/lib/reports";
@@ -131,6 +132,11 @@ function Welcome() {
           Přihlásit se
         </Link>
       </div>
+      {process.env.DEMO_PASSWORD && (
+        <div className="mx-auto max-w-md">
+          <DemoLogin />
+        </div>
+      )}
       <p className="text-slate-500">Ukázková verze – nahrávejte jen vymyšlené zprávy, ne skutečná zdravotní data.</p>
     </div>
   );

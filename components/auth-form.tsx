@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
+export function AuthForm({ mode, demoHint }: { mode: "sign-in" | "sign-up"; demoHint?: string }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -26,7 +26,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       window.location.replace("/");
     } catch (e) {
       const message = (e as { message?: string } | null)?.message ?? "";
-      setError(message === "Invalid email or password" ? "Špatný e-mail nebo heslo" : message || "Nepovedlo se");
+      setError(message === "Invalid email or password" ? "Špatný e-mail, jméno nebo heslo" : message || "Nepovedlo se");
       setPending(false);
     }
   }
@@ -35,8 +35,18 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     <form onSubmit={submit} className="mx-auto mt-10 flex max-w-sm flex-col gap-3">
       <h1 className="text-2xl font-bold">{mode === "sign-up" ? "Registrace" : "Přihlášení"}</h1>
       {mode === "sign-up" && <input name="name" placeholder="Jméno" required className="input" />}
-      <input name="email" type={mode === "sign-up" ? "email" : "text"} inputMode="email" placeholder="E-mail" required className="input" />
-      <input name="password" type="password" placeholder="Heslo (aspoň 8 znaků)" minLength={mode === "sign-up" ? 8 : undefined} required className="input" />
+      {mode === "sign-up" ? (
+        <>
+          <input name="email" type="email" inputMode="email" placeholder="E-mail" required className="input" />
+          <input name="password" type="password" placeholder="Heslo (aspoň 8 znaků)" minLength={8} required className="input" />
+        </>
+      ) : (
+        <>
+          {/* Přihlášení bere i jméno demo účtu (heslo `demo`), proto ne type="email" ani pravidlo o délce hesla. */}
+          <input name="email" type="text" autoCapitalize="none" placeholder="E-mail nebo demo jméno" required className="input" />
+          <input name="password" type="password" placeholder="Heslo" required className="input" />
+        </>
+      )}
       {error && <p className="text-red-600">{error}</p>}
       <button disabled={pending} className="btn-primary">
         {mode === "sign-up" ? "Zaregistrovat" : "Přihlásit"}
@@ -50,7 +60,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           Nemám účet – registrace
         </Link>
       )}
-      {mode === "sign-in" && <p className="text-xs opacity-60">Vyzkoušení: jméno demo, heslo demo</p>}
+      {mode === "sign-in" && demoHint && <p className="text-sm text-slate-500">{demoHint}</p>}
     </form>
   );
 }
