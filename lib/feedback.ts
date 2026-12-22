@@ -1,3 +1,5 @@
+import { GITHUB_TIMEOUT_MS } from "./feedback-limit.ts";
+
 /**
  * Zpětná vazba z appky: tlačítko „Zpětná vazba“, jedna otázka ve správnou chvíli
  * a hodnocení vrstev zprávy. Ukládá se do tabulky `feedback` a s tokenem
@@ -110,6 +112,7 @@ export function issueFor(fb: FeedbackInput, meta: FeedbackMeta) {
 export async function createGithubIssue(issue: ReturnType<typeof issueFor>, token: string, repo: string) {
   const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
     method: "POST",
+    signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",

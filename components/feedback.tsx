@@ -27,7 +27,7 @@ export async function sendFeedback(fb: {
       },
     }),
   });
-  if (!res.ok) throw new Error("Odeslání se nepovedlo");
+  if (!res.ok) throw new Error(res.status === 429 ? ((await res.json().catch(() => null)) as { error?: string } | null)?.error : "Odeslání se nepovedlo, zkuste to znovu.");
 }
 
 /** Zachytávání poslední chyby a `?od=jmeno` → cookie; jednou v layoutu. */
@@ -103,6 +103,7 @@ export function FeedbackButton() {
   const [message, setMessage] = useState("");
   const [who, setWho] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState("");
   const dictation = useDictation((text) => setMessage((m) => (m ? `${m} ${text}` : text)));
 
   async function submit(e: React.FormEvent) {
@@ -112,7 +113,8 @@ export function FeedbackButton() {
       await sendFeedback({ kind, message, who });
       setState("sent");
       setMessage("");
-    } catch {
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Odeslání se nepovedlo, zkuste to znovu.");
       setState("error");
     }
   }
@@ -153,7 +155,7 @@ export function FeedbackButton() {
               )}
               <input value={who} onChange={(e) => setWho(e.target.value)} placeholder="Kdo jste (nepovinné)" className="input" />
               <p className="text-sm text-slate-500">Přiložíme adresu stránky a technické údaje, nikdy obsah vašich zpráv.</p>
-              {state === "error" && <p className="text-red-700">Odeslání se nepovedlo, zkuste to znovu.</p>}
+              {state === "error" && <p className="text-red-700">{error}</p>}
               <button disabled={state === "sending"} className="btn-primary w-full">
                 {state === "sending" ? "Odesílám…" : "Odeslat"}
               </button>
