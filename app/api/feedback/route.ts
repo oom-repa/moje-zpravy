@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { DEMO_ACCOUNTS } from "@/lib/demo-account";
 import { createGithubIssue, DEFAULT_FEEDBACK_REPO, issueFor, parseFeedback, REF_COOKIE } from "@/lib/feedback";
 import { feedback } from "@/lib/schema";
+import { takeFeedbackSlot } from "@/lib/feedback-limit";
 
 /** Zpětná vazba z appky (i od nepřihlášených): uloží do DB a s tokenem založí issue v soukromém repu. */
 export async function POST(request: NextRequest) {
@@ -12,6 +13,8 @@ export async function POST(request: NextRequest) {
   if (!fb) return Response.json({ error: "Neplatná zpětná vazba" }, { status: 400 });
 
   const user = await currentUser().catch(() => null);
+  const limited = await takeFeedbackSlot(db(), request.headers, user?.id);
+  if (limited) return Response.json({ ok: false, error: limited }, { status: 429 });
   const ref = request.cookies.get(REF_COOKIE)?.value?.slice(0, 100) || null;
   const meta = {
     version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? process.env.APP_VERSION ?? null,

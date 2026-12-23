@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
+import { currentUser } from "@/lib/auth";
 import { DEMO_ACCOUNTS } from "@/lib/demo-account";
 
 export const metadata: Metadata = { title: "O tomto demu – Moje zprávy" };
@@ -41,7 +42,8 @@ const STEPS = [
   "V „Můj účet“ stáhněte všechna data jako ZIP.",
 ];
 
-export default function AboutDemoPage() {
+export default async function AboutDemoPage() {
+  const user = await currentUser().catch(() => null);
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">O tomto demu</h1>
@@ -94,7 +96,16 @@ export default function AboutDemoPage() {
             Smaže všechno, co se v demo účtech změnilo (nahrané zprávy, štítky, úpravy), a nahraje znovu výchozí ukázkové
             zprávy s daty vůči dnešku. Chybějící demo účty založí. Účty pozvaných uživatelů nemění.
           </p>
-          <RegenerateDemoButton />
+          {user ? (
+            <RegenerateDemoButton />
+          ) : (
+            <p>
+              <Link href="/auth/sign-in" className="underline">
+                Přihlaste se
+              </Link>{" "}
+              (stačí demo účet) a tlačítko se tu objeví.
+            </p>
+          )}
         </Section>
       )}
     </div>
