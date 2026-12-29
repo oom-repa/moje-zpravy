@@ -1,5 +1,7 @@
 # Moje zprávy
 
+**Běží na:** https://moje-zpravy.vercel.app
+
 Pacientská appka na lékařské zprávy: vyfotíte zprávu mobilem, appka ji uloží a zdigitalizuje ve čtyřech vrstvách – **fotka → přepis → přeložené zkratky a termíny → laické vysvětlení** – a zprávy třídí podle roku, lékaře, oboru, diagnóz a vlastních štítků.
 
 > **Prototyp.** Na demu jen vymyšlené zprávy. Vercel Hobby a Neon Free nejsou prostředí pro skutečná zdravotní data. Nejde o lékařskou radu.
